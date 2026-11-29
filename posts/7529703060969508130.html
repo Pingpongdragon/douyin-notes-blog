@@ -1,0 +1,52 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Agent 原理与构建：ReAct、Plan-And-Execute 与最小 Claude Code</title><style>
+:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#f6f8fb;color:#0f172a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans SC",sans-serif;line-height:1.8}
+.wrap{max-width:900px;margin:0 auto;padding:36px 18px 80px}
+article{background:#fff;border:1px solid #e5eaf2;border-radius:18px;padding:34px 38px;box-shadow:0 8px 30px rgba(15,23,42,.04)}
+h1{font-size:30px;line-height:1.3;margin:0 0 10px}h2{font-size:21px;margin:30px 0 10px}
+a{color:#2563eb;text-decoration:none}a:hover{text-decoration:underline}
+.meta{color:#64748b;font-size:14px;margin:0 0 18px}
+.cover{width:100%;border-radius:14px;display:block;margin:18px 0;border:1px solid #e5eaf2}
+.summary{background:#f8fafc;border:1px solid #e5eaf2;border-left:4px solid #3b82f6;border-radius:10px;padding:14px 18px;margin:20px 0}
+.summary strong{display:block;margin-bottom:4px}
+.body p{margin:12px 0}.body ul,.body ol{margin:10px 0 10px 22px}.body li{margin:6px 0}
+.body blockquote{margin:16px 0;padding:10px 16px;border-left:3px solid #93c5fd;background:#f8fafc;color:#334155}
+.body code{background:#f1f5f9;padding:1px 5px;border-radius:4px}
+.body pre{background:#0f172a;color:#e2e8f0;padding:14px;border-radius:10px;overflow:auto}
+.back{display:inline-block;margin-bottom:16px;color:#64748b;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.card{background:#fff;border:1px solid #e5eaf2;border-radius:14px;overflow:hidden;box-shadow:0 4px 16px rgba(15,23,42,.04);display:flex;flex-direction:column;color:inherit}
+.card img{width:100%;height:150px;object-fit:cover;display:block;background:#e2e8f0}
+.card .pad{padding:14px 16px 18px}.card h2{font-size:17px;margin:0 0 8px;line-height:1.4}
+.card p{font-size:13px;color:#475569;margin:0 0 8px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card small{color:#94a3b8;font-size:12px}
+.empty{padding:40px 0;color:#64748b;text-align:center}
+@media(max-width:640px){.wrap{padding:20px 12px 50px}article{padding:22px 18px}h1{font-size:24px}}
+</style></head><body><div class="wrap"><a class="back" href="../index.html">← 返回列表</a>
+<article>
+  <h1>Agent 原理与构建：ReAct、Plan-And-Execute 与最小 Claude Code</h1>
+  <p class="meta">作者：马克的技术工作坊 · <a href="https://www.douyin.com/video/7529703060969508130/" target="_blank" rel="noreferrer">7529703060969508130</a> · 2026-11-29</p>
+  
+  <div class="summary"><strong>一句话总结</strong>用 ReAct 和 Plan-And-Execute 两种模式讲 Agent：思考→调工具→观察→再思考；先规划再执行。现场从零搭简化版 Claude Code，落到工具 schema、消息历史、循环与停止条件；产品化还要权限、沙箱、压缩、恢复与评测。</div>
+  <div class="body"><h2>一句话总结</h2>
+<p>这条视频用两种模式讲清 Agent 的原理：<strong>ReAct（边想边做、观察再继续）</strong>和 <strong>Plan-And-Execute（先规划再执行）</strong>，并现场从零写一个简化版 Claude Code，让“Agent 到底怎么运转”落到代码和时序图上。</p>
+
+<h2>视频讲了什么</h2>
+<p>开头先定义 Agent：它不是“更会聊天”的模型，而是能围绕目标自己拆步骤、选工具、看结果、继续推进的系统。模型是大脑，工具是手脚，循环和状态管理是骨架。</p>
+<p>第一种是 ReAct：Reason + Act。模型先输出一段思考，决定调用哪个工具；工具返回观察结果，再进入下一轮思考。循环直到任务完成或达到停止条件。视频给了运行流程、实现原理和一张运行时序图，重点是“模型输出—工具执行—结果回填”这三步如何串起来。</p>
+<p>第二种是 Plan-And-Execute：先让模型生成一份计划，把任务拆成若干步骤，再逐步执行；执行中可以按结果调整计划。它适合步骤多、依赖清晰的任务，但计划本身可能出错，需要验收和回退。</p>
+<p>视频还演示了如何从零搭一个简化版 Claude Code：定义工具、维护消息历史、解析工具调用、执行并回填结果、控制循环终止。真正的产品会再加权限、沙箱、上下文压缩、错误恢复和评测，但骨架就是这些。</p>
+
+<h2>关键点</h2>
+<ul>
+<li><strong>Agent 三件套</strong>：模型、工具、循环（加上状态/记忆）。</li>
+<li><strong>ReAct</strong>：思考 → 调工具 → 观察 → 再思考，边做边修正。</li>
+<li><strong>Plan-And-Execute</strong>：先出计划，再逐步执行，适合多步骤任务。</li>
+<li><strong>工具调用</strong>：定义 schema、解析调用、执行、把结果回填给模型。</li>
+<li><strong>停止条件</strong>：任务完成、达到步数、工具失败或需要人工确认。</li>
+<li><strong>产品化差距</strong>：权限、沙箱、压缩、恢复、评测，demo 之外才是难点。</li>
+</ul>
+
+<h2>适合谁看</h2>
+<p>想从原理上理解 Agent、而不是只调框架的人；以及准备自己写一个最小 Agent 的开发者。视频带时间轴和代码演示，适合跟着实现一遍。</p>
+</div>
+</article></div></body></html>
