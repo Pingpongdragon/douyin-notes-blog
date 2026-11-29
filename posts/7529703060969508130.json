@@ -1,0 +1,9 @@
+{
+  "bvid": "7529703060969508130",
+  "title": "Agent 原理与构建：ReAct、Plan-And-Execute 与最小 Claude Code",
+  "author": "马克的技术工作坊",
+  "summary": "用 ReAct 和 Plan-And-Execute 两种模式讲 Agent：思考→调工具→观察→再思考；先规划再执行。现场从零搭简化版 Claude Code，落到工具 schema、消息历史、循环与停止条件；产品化还要权限、沙箱、压缩、恢复与评测。",
+  "published": "2026-11-29",
+  "cover": "",
+  "url": "https://www.douyin.com/video/7529703060969508130/"
+}
